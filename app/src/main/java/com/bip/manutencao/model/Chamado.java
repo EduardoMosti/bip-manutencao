@@ -14,6 +14,7 @@ import java.util.List;
  * prioridade, status, abertoPor, abertoPorNome e abertoEm.
  * Quem atende (técnico) preenche depois: tecnicoUid, tecnicoNome, assumidoEm,
  * solucao e fechadoEm.
+ * Depois, o operador que abriu assina o encerramento (US-12): assinaturaMatricula e assinadoEm.
  *
  * O ID do documento NÃO é um campo gravado: a anotação @DocumentId faz o
  * Firestore preencher o campo "id" sozinho ao converter com toObject().
@@ -66,6 +67,10 @@ public class Chamado {
 
     // US-11: horário previsto de chegada do técnico (gravado ao assumir)
     private Timestamp previsaoChegada;
+
+    // US-12: assinatura do operador que abriu o chamado (matrícula lida no QR e horário)
+    private String assinaturaMatricula;
+    private Timestamp assinadoEm;
 
     // Construtor vazio: obrigatório para o Firestore montar o objeto sozinho.
     public Chamado() {
@@ -121,4 +126,10 @@ public class Chamado {
 
     public Timestamp getPrevisaoChegada() { return previsaoChegada; }
     public void setPrevisaoChegada(Timestamp previsaoChegada) { this.previsaoChegada = previsaoChegada; }
+
+    public String getAssinaturaMatricula() { return assinaturaMatricula; }
+    public void setAssinaturaMatricula(String assinaturaMatricula) { this.assinaturaMatricula = assinaturaMatricula; }
+
+    public Timestamp getAssinadoEm() { return assinadoEm; }
+    public void setAssinadoEm(Timestamp assinadoEm) { this.assinadoEm = assinadoEm; }
 }
