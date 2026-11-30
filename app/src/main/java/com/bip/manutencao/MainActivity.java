@@ -65,6 +65,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnAbrirChamado).setOnClickListener(v ->
                 startActivity(new Intent(this, LeituraMaquinaActivity.class)));
 
+        // US-11: o operador acompanha os chamados que abriu
+        findViewById(R.id.btnMeusChamados).setOnClickListener(v ->
+                startActivity(new Intent(this, AcompanhamentoActivity.class)));
+
         // US-12: o operador assina os encerramentos lendo o QR da matrícula
         findViewById(R.id.btnAssinarEncerramento).setOnClickListener(v ->
                 startActivity(new Intent(this, AssinarEncerramentoActivity.class)));
@@ -112,6 +116,8 @@ public class MainActivity extends AppCompatActivity {
         boolean tecnico = UsuarioRepository.PERFIL_TECNICO.equals(perfil);
 
         findViewById(R.id.btnAbrirChamado).setVisibility(operador ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnMeusChamados).setVisibility(operador ? View.VISIBLE : View.GONE);
+
         findViewById(R.id.btnAssinarEncerramento).setVisibility(operador ? View.VISIBLE : View.GONE);
         findViewById(R.id.btnFilaChamados).setVisibility(tecnico ? View.VISIBLE : View.GONE);
         findViewById(R.id.btnMeusAtendimentos).setVisibility(tecnico ? View.VISIBLE : View.GONE);

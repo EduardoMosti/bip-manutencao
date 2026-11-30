@@ -3,6 +3,8 @@ package com.bip.manutencao.model;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentId;
 
+import java.util.List;
+
 /**
  * Modelo de um chamado de manutenção (US-02, usado também por US-03, 04, 05 e 06).
  *
@@ -33,6 +35,12 @@ public class Chamado {
     public static final String PRIORIDADE_MEDIA = "media";
     public static final String PRIORIDADE_ALTA = "alta";
 
+    // US-14: áreas de manutenção aceitas em "area" (opcional)
+    public static final String AREA_MECANICA = "mecanica";
+    public static final String AREA_ELETRICA = "eletrica";
+    public static final String AREA_HIDRAULICA = "hidraulica";
+    public static final String AREA_PNEUMATICA = "pneumatica";
+
     @DocumentId
     private String id;
 
@@ -52,6 +60,13 @@ public class Chamado {
 
     private String solucao;
     private Timestamp fechadoEm;
+
+    // US-14: área e habilidades exigidas (opcionais, informadas pelo operador)
+    private String area;
+    private List<String> habilidades;
+
+    // US-11: horário previsto de chegada do técnico (gravado ao assumir)
+    private Timestamp previsaoChegada;
 
     // US-12: assinatura do operador que abriu o chamado (matrícula lida no QR e horário)
     private String assinaturaMatricula;
@@ -102,6 +117,15 @@ public class Chamado {
 
     public Timestamp getFechadoEm() { return fechadoEm; }
     public void setFechadoEm(Timestamp fechadoEm) { this.fechadoEm = fechadoEm; }
+
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
+
+    public List<String> getHabilidades() { return habilidades; }
+    public void setHabilidades(List<String> habilidades) { this.habilidades = habilidades; }
+
+    public Timestamp getPrevisaoChegada() { return previsaoChegada; }
+    public void setPrevisaoChegada(Timestamp previsaoChegada) { this.previsaoChegada = previsaoChegada; }
 
     public String getAssinaturaMatricula() { return assinaturaMatricula; }
     public void setAssinaturaMatricula(String assinaturaMatricula) { this.assinaturaMatricula = assinaturaMatricula; }
