@@ -23,30 +23,35 @@ O BIP! elimina esse intermediário: o operador lê o QR da máquina e abre o cha
 
 | Perfil | O que faz |
 |--------|-----------|
-| Operador | Lê o QR da máquina, abre o chamado com descrição e prioridade, acompanha a previsão de chegada do técnico e assina o encerramento. |
+| Operador | Lê o QR da máquina, abre o chamado com descrição, prioridade e, se quiser, a área e as habilidades exigidas, acompanha a previsão de chegada do técnico e assina o encerramento lendo o QR da própria matrícula. |
 | Técnico de manutenção | Recebe aviso de chamado aberto, vê a fila ordenada por prioridade, consulta habilidades e áreas exigidas, assume e encerra o chamado, consulta o histórico da máquina. |
 
 O perfil é definido pelo grupo no console do Firebase (documento `usuarios/{uid}`, campo `perfil`). O usuário nunca escolhe o próprio perfil no app.
 
 ## Telas
 
-> Inserir os prints em `DOCS/prints/` e referenciar aqui antes da entrega.
+Prints do app rodando no emulador (imagens em [`DOCS/prints/`](DOCS/prints/)).
 
-| Tela | Print |
-|------|-------|
-| Login e cadastro | `DOCS/prints/login.png` |
-| Operador: leitura de QR | `DOCS/prints/operador-scan.png` |
-| Operador: abertura de chamado | `DOCS/prints/operador-abrir-chamado.png` |
-| Técnico: fila de chamados | `DOCS/prints/tecnico-fila.png` |
-| Técnico: detalhe e encerramento | `DOCS/prints/tecnico-detalhe.png` |
-| Histórico da máquina | `DOCS/prints/historico-maquina.png` |
+| Perfil | Tela | Print |
+|--------|------|-------|
+| Todos | Login e cadastro | <img src="DOCS/prints/login.png" width="200" alt="Login e cadastro"> |
+| Operador | Tela inicial | <img src="DOCS/prints/main-operador.png" width="200" alt="Tela inicial do operador"> |
+| Operador | Leitura do QR da máquina | <img src="DOCS/prints/operador-scan.png" width="200" alt="Leitura de QR"> |
+| Operador | Abertura de chamado | <img src="DOCS/prints/operador-abrir-chamado.png" width="200" alt="Abertura de chamado"> |
+| Operador | Acompanhamento e previsão de chegada | <img src="DOCS/prints/operador-acompanhamento.png" width="200" alt="Acompanhamento dos chamados"> |
+| Operador | Assinatura do encerramento (QR da matrícula) | <img src="DOCS/prints/operador-assinar-encerramento.png" width="200" alt="Assinatura do encerramento"> |
+| Técnico | Tela inicial | <img src="DOCS/prints/main-tecnico.png" width="200" alt="Tela inicial do técnico"> |
+| Técnico | Fila de chamados | <img src="DOCS/prints/tecnico-fila.png" width="200" alt="Fila de chamados"> |
+| Técnico | Meus atendimentos | <img src="DOCS/prints/tecnico-meus-atendimentos.png" width="200" alt="Meus atendimentos"> |
+| Técnico | Encerramento com a solução | <img src="DOCS/prints/tecnico-encerrar.png" width="200" alt="Encerramento do chamado"> |
+| Técnico | Máquinas e QR | <img src="DOCS/prints/tecnico-maquinas.png" width="200" alt="Máquinas e QR"> |
+| Técnico | Histórico da máquina | <img src="DOCS/prints/historico-maquina.png" width="200" alt="Histórico da máquina"> |
 
 ## Tecnologias
 
 - Android nativo em Java (Android Studio), minSdk 26
 - Firebase Authentication (e-mail e senha)
 - Cloud Firestore (snapshot listeners e transações)
-- Cloudinary (envio de imagens)
 - ZXing Android Embedded (leitura de QR Code)
 - RecyclerView e Material Components
 
@@ -66,25 +71,14 @@ Se for criar um projeto Firebase novo:
 3. Baixe o `google-services.json` e coloque em `app/google-services.json`.
 4. Em **Authentication > Método de login**, ative **E-mail/senha**.
 5. Em **Firestore Database**, crie o banco em modo produção.
-6. Publique as regras do arquivo [`firestore.rules`](firestore.rules) (console, aba Regras).
-7. Crie as contas de teste (seção abaixo) e, para cada uma, crie manualmente no Firestore o documento `usuarios/{uid}` com o campo `perfil` igual a `operador` ou `tecnico`.
-8. Cadastre as máquinas de exemplo (seção abaixo).
-
-## Como configurar o Cloudinary
-
-1. Crie uma conta no [Cloudinary](https://cloudinary.com) e anote o **cloud name**.
-2. Em Settings > Upload, crie um **upload preset** do tipo *unsigned*.
-3. Crie o arquivo `local.properties` na raiz (ele não é versionado) e adicione:
-
-```
-cloudinary.cloudName=SEU_CLOUD_NAME
-cloudinary.uploadPreset=SEU_UPLOAD_PRESET
-```
+6. Publique as regras do arquivo [`firestore.rules`](firestore.rules) (console, aba Regras). Publique de novo sempre que esse arquivo mudar.
+7. Crie as contas de teste (seção abaixo) pela tela de cadastro do próprio app. O app já cria o documento `usuarios/{uid}` com `nome` e `email`. No console (Firestore Database), abra esse documento e adicione o campo `perfil`, igual a `operador` ou `tecnico`. Na conta do operador, adicione também o campo `matricula` (veja "Matrículas de teste"). O app nunca grava `perfil` nem `matricula`: as regras do Firestore impedem.
+8. Com a conta de técnico, cadastre as máquinas de exemplo (seção abaixo) pelo botão **Máquinas**.
 
 ## Como executar
 
 1. Clone o repositório e abra a pasta no Android Studio.
-2. Coloque o `google-services.json` em `app/` e complete a configuração do Cloudinary acima.
+2. Coloque o `google-services.json` em `app/` (veja a seção "Como configurar o Firebase").
 3. Aguarde a sincronização do Gradle.
 4. Execute em um emulador ou aparelho com Android 8.0 (API 26) ou superior. A leitura de QR exige câmera. No emulador, use um dispositivo Pixel com imagem "Google Play" (API 34 ou superior).
 5. O APK de debug da última versão está na aba **Releases**.
@@ -96,7 +90,16 @@ cloudinary.uploadPreset=SEU_UPLOAD_PRESET
 | Operador | operador@example.com | Bip@2026 |
 | Técnico de manutenção | tecnico@example.com | Bip@2026 |
 
-Contas criadas só para demonstração, sem dados reais.
+Contas criadas só para demonstração, sem dados reais. Depois de criar cada conta, defina o `perfil` no console, como descrito no passo 7 do Firebase.
+
+## Matrículas de teste
+
+A assinatura do encerramento compara o texto do QR lido com o campo `matricula` do operador em `usuarios/{uid}`. O QR da matrícula é um QR Code comum cujo conteúdo é exatamente o texto da matrícula (gere em qualquer gerador de QR Code).
+
+| Quem | Campo `matricula` | Uso no teste |
+|------|-------------------|--------------|
+| Operador (`operador@example.com`) | MAT-1001 | QR que deve ser aceito |
+| Outra pessoa (não cadastrada) | MAT-9999 | QR que deve ser recusado |
 
 ## Máquinas de exemplo
 
@@ -108,14 +111,26 @@ O QR Code de cada máquina guarda o código dela, que é o ID do documento em `m
 | MAQ-002 | Prensa Hidráulica 1 | Estamparia |
 | MAQ-003 | Esteira de Embalagem | Embalagem |
 
+## Roteiro de teste
+
+1. **Operador:** entre com a conta de operador, toque em **Abrir chamado**, leia o QR de `MAQ-001` (ou digite o código), escolha a prioridade, descreva o problema e toque em **Abrir chamado**.
+2. **Técnico:** entre com a conta de técnico. A fila mostra o chamado; toque em **Assumir** e escolha a previsão de chegada.
+3. **Operador:** em **Acompanhar meus chamados**, veja o nome do técnico e a previsão de chegada.
+4. **Técnico:** em **Meus atendimentos**, toque em **Encerrar** e escreva a solução aplicada.
+5. **Operador:** em **Assinar encerramentos**, toque em **Assinar** e leia o QR `MAT-1001`. O chamado é assinado. Com outro chamado, o QR `MAT-9999` é recusado.
+6. **Técnico:** em **Máquinas**, toque em `MAQ-001` e em **Ver histórico**: o chamado aparece com a duração do reparo.
+
 ## Modelo de dados (Firestore)
 
 ```
 usuarios/{uid}        nome, email, perfil, matricula (perfil e matricula: so pelo console)
 maquinas/{codigo}     nome, setor
-chamados/{id}         maquinaId, descricao, prioridade, status, abertoPor,
-                      tecnicoUid, tecnicoNome, abertoEm, assumidoEm,
-                      fechadoEm, solucao, assinaturaMatricula, assinadoEm
+chamados/{id}         maquinaId, maquinaNome, descricao, prioridade, status,
+                      abertoPor, abertoPorNome, abertoEm,
+                      area, habilidades,
+                      tecnicoUid, tecnicoNome, assumidoEm, previsaoChegada,
+                      fechadoEm, solucao,
+                      assinaturaMatricula, assinadoEm
 ```
 
 Status do chamado: `aberto`, `em_atendimento`, `encerrado`. Prioridade: `baixa`, `media`, `alta`.
