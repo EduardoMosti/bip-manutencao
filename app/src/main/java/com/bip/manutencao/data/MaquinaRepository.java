@@ -69,7 +69,9 @@ public class MaquinaRepository {
      * Por que transação (runTransaction)?
      * Um set() simples em maquinas/MAQ-001 SUBSTITUI a máquina se ela já existir.
      * Na transação, lemos o documento e gravamos numa operação só (atômica):
-     * se ele já existe, abortamos com o erro ALREADY_EXISTS e nada é gravado.
+     * se ele já existe, abortamos com o erro OUT_OF_RANGE e nada é gravado.
+     * (OUT_OF_RANGE de propósito: o SDK repete a transação que falha com ALREADY_EXISTS,
+     * e a recusa demoraria dezenas de segundos para aparecer.)
      *
      * @return Task<Void>: a Activity coloca addOnSuccessListener / addOnFailureListener.
      */
@@ -84,7 +86,7 @@ public class MaquinaRepository {
             if (atual.exists()) {
                 throw new FirebaseFirestoreException(
                         "Código já cadastrado",
-                        FirebaseFirestoreException.Code.ALREADY_EXISTS);
+                        FirebaseFirestoreException.Code.OUT_OF_RANGE);
             }
 
             // 3) Não existe: grava só nome e setor (o código é o ID do documento)

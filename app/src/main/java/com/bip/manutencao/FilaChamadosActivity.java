@@ -211,7 +211,7 @@ public class FilaChamadosActivity extends AppCompatActivity
         if (erro instanceof FirebaseFirestoreException) {
             FirebaseFirestoreException e = (FirebaseFirestoreException) erro;
             switch (e.getCode()) {
-                case FAILED_PRECONDITION: {
+                case OUT_OF_RANGE: {
                     // A mensagem da exceção traz o nome de quem já assumiu
                     String quem = e.getMessage();
                     mensagem = quem == null || quem.trim().isEmpty()

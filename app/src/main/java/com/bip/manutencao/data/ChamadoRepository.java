@@ -194,7 +194,7 @@ public class ChamadoRepository {
      * "em_atendimento" e é cancelada. Assim só UM técnico consegue assumir.
      *
      * Se o chamado não estiver mais aberto, a Task falha com
-     * FirebaseFirestoreException código FAILED_PRECONDITION, e a mensagem da
+     * FirebaseFirestoreException código OUT_OF_RANGE, e a mensagem da
      * exceção traz o nome de quem já está atendendo (para a tela mostrar).
      *
      * @param chamadoId   ID do documento em chamados/{id}
@@ -237,7 +237,7 @@ public class ChamadoRepository {
                     // Já assumido (ou encerrado): cancela sem gravar nada.
                     String quem = atual.getString("tecnicoNome");
                     throw new FirebaseFirestoreException(quem != null ? quem : "",
-                            FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                            FirebaseFirestoreException.Code.OUT_OF_RANGE);
                 }
 
                 // Só os campos que a regra "assumir()" do firestore.rules permite
@@ -322,8 +322,8 @@ public class ChamadoRepository {
      *
      * Quando a transação é cancelada, a Task falha com FirebaseFirestoreException:
      *  - NOT_FOUND: o chamado não existe mais;
-     *  - FAILED_PRECONDITION com mensagem JA_ENCERRADO: já não está em atendimento;
-     *  - FAILED_PRECONDITION com outra mensagem: é o nome do técnico que está atendendo
+     *  - OUT_OF_RANGE com mensagem JA_ENCERRADO: já não está em atendimento;
+     *  - OUT_OF_RANGE com outra mensagem: é o nome do técnico que está atendendo
      *    (o chamado é de outro técnico, então este app não permite encerrar).
      *
      * Só 3 campos são gravados, exatamente os que a regra "encerrar()" do
@@ -346,13 +346,13 @@ public class ChamadoRepository {
             }
             if (!Chamado.STATUS_EM_ATENDIMENTO.equals(atual.getString("status"))) {
                 throw new FirebaseFirestoreException(JA_ENCERRADO,
-                        FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                        FirebaseFirestoreException.Code.OUT_OF_RANGE);
             }
             if (!tecnicoUid.equals(atual.getString("tecnicoUid"))) {
                 // Assumido por outro técnico: não permite e diz quem está atendendo
                 String quem = atual.getString("tecnicoNome");
                 throw new FirebaseFirestoreException(quem != null ? quem : "",
-                        FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                        FirebaseFirestoreException.Code.OUT_OF_RANGE);
             }
 
             Map<String, Object> mudancas = new HashMap<>();
@@ -367,6 +367,11 @@ public class ChamadoRepository {
     // ------------------------------------------------------------------
     // US-12: o operador assina o encerramento com a matrícula lida no QR
     // ------------------------------------------------------------------
+
+    // Recusas de regra de negócio usam OUT_OF_RANGE de propósito. O SDK do Firestore repete a
+    // transação (com espera crescente, por dezenas de segundos) quando ela falha com
+    // FAILED_PRECONDITION ou ALREADY_EXISTS; OUT_OF_RANGE não é repetido, então a recusa
+    // aparece na hora. As telas tratam este mesmo código.
 
     // Mensagens-código das recusas (a tela troca cada uma por um texto em português)
     public static final String ASSINATURA_OUTRA_MATRICULA = "__outra_matricula__";
@@ -431,7 +436,7 @@ public class ChamadoRepository {
      * Quando a transação é cancelada, a Task falha com FirebaseFirestoreException:
      *  - NOT_FOUND: o chamado não existe mais;
      *  - PERMISSION_DENIED: o chamado não é deste operador;
-     *  - FAILED_PRECONDITION com uma das mensagens ASSINATURA_*: o motivo da recusa
+     *  - OUT_OF_RANGE com uma das mensagens ASSINATURA_*: o motivo da recusa
      *    (QR de outra matrícula, operador sem matrícula, já assinado, não encerrado).
      *
      * Só 2 campos são gravados, exatamente os que a regra "assinar()" do firestore.rules
@@ -459,23 +464,23 @@ public class ChamadoRepository {
             }
             if (!Chamado.STATUS_ENCERRADO.equals(chamado.getString("status"))) {
                 throw new FirebaseFirestoreException(ASSINATURA_NAO_ENCERRADO,
-                        FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                        FirebaseFirestoreException.Code.OUT_OF_RANGE);
             }
             if (chamado.get("assinadoEm") != null) {
                 throw new FirebaseFirestoreException(ASSINATURA_JA_ASSINADO,
-                        FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                        FirebaseFirestoreException.Code.OUT_OF_RANGE);
             }
 
             DocumentSnapshot usuario = transacao.get(usuarioRef);
             String cadastrada = usuario.getString("matricula");
             if (cadastrada == null || cadastrada.trim().isEmpty()) {
                 throw new FirebaseFirestoreException(ASSINATURA_SEM_MATRICULA,
-                        FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                        FirebaseFirestoreException.Code.OUT_OF_RANGE);
             }
             if (!cadastrada.trim().equals(lida)) {
                 // QR de outra pessoa: recusa e NÃO grava nada
                 throw new FirebaseFirestoreException(ASSINATURA_OUTRA_MATRICULA,
-                        FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                        FirebaseFirestoreException.Code.OUT_OF_RANGE);
             }
 
             Map<String, Object> mudancas = new HashMap<>();

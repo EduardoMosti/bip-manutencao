@@ -206,7 +206,7 @@ public class AssinarEncerramentoActivity extends AppCompatActivity
         if (erro instanceof FirebaseFirestoreException) {
             FirebaseFirestoreException e = (FirebaseFirestoreException) erro;
             switch (e.getCode()) {
-                case FAILED_PRECONDITION:
+                case OUT_OF_RANGE:
                     avisar(mensagemDaRecusa(e.getMessage()));
                     return;
                 case NOT_FOUND:
