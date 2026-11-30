@@ -135,7 +135,7 @@ public class EncerrarChamadoActivity extends AppCompatActivity {
         if (erro instanceof FirebaseFirestoreException) {
             FirebaseFirestoreException e = (FirebaseFirestoreException) erro;
             switch (e.getCode()) {
-                case FAILED_PRECONDITION: {
+                case OUT_OF_RANGE: {
                     // Já encerrado, ou de outro técnico (a mensagem traz o nome dele)
                     String aviso = e.getMessage();
                     String mensagem;

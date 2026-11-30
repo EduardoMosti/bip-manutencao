@@ -151,7 +151,7 @@ public class CadastroMaquinaActivity extends AppCompatActivity {
         if (erro instanceof FirebaseFirestoreException) {
             FirebaseFirestoreException.Code code = ((FirebaseFirestoreException) erro).getCode();
 
-            if (code == FirebaseFirestoreException.Code.ALREADY_EXISTS) {
+            if (code == FirebaseFirestoreException.Code.OUT_OF_RANGE) {
                 tilCodigo.setError(getString(R.string.erro_codigo_existente, codigo));
                 return;
             }
