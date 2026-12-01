@@ -150,4 +150,4 @@ Status do chamado: `aberto`, `em_atendimento`, `encerrado`. Prioridade: `baixa`,
 | APK de debug | Aba Releases |
 | Slides em PDF | `DOCS/` |
 | Checklist CORE (Word) | `DOCS/` |
-| Vídeo da demonstração | [adicionar link não listado] |
+| Vídeo da demonstração | [Assistir no YouTube (link não listado)](https://youtu.be/tjteaR6XLqE) |
